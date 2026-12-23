@@ -1,0 +1,69 @@
+name: CI/CD AgendaTurnos
+
+# Disparadores: valida en push y pull_request hacia main
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # Job 1: Construcción de la imagen Docker del servicio estático
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir imagen Docker de AgendaTurnos
+        run: docker build -t agendaturnos:ci-${{ github.run_id }} .
+
+  # Job 2: Validaciones de estructura, contenido y respuesta de verificacion.html
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar archivos obligatorios y contenido mínimo
+        run: |
+          test -f src/index.html
+          test -f src/verificacion.html
+          test -f Dockerfile
+          test -f compose.yaml
+          grep -qi "AgendaTurnos" src/index.html
+          grep -qi "verificacion.html" src/index.html
+          grep -qi "OK - AgendaTurnos" src/verificacion.html
+
+      - name: Comprobar servicio en contenedor efímero
+        run: |
+          docker compose up -d --build
+          docker compose ps
+          curl -fsS http://localhost:8080/ | grep -qi "AgendaTurnos"
+          curl -fsS -w "\nHTTP %{http_code}\n" http://localhost:8080/verificacion.html | grep -q "HTTP 200"
+
+      - name: Limpiar entorno simulado de pruebas
+        if: always()
+        run: docker compose down -v --remove-orphans
+
+  # Job 3: Despliegue controlado simulado (solo tras test y solo en push a main)
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Levantar entorno simulado con Docker Compose
+        run: docker compose up -d --build
+
+      - name: Comprobar estado y ruta verificacion.html
+        run: |
+          docker compose ps
+          curl -fsS -i http://localhost:8080/verificacion.html
+
+      - name: Finalizar limpiamente los contenedores del entorno simulado
+        if: always()
+        run: docker compose down -v --remove-orphans

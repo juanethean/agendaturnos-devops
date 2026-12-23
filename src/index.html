@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgendaTurnos — Portal de Horas Médicas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>AgendaTurnos</h1>
+    <p>Red de Centros de Atención Ambulatoria — Solicitud de horas médicas (entorno local)</p>
+    <span class="badge">Estado del servicio: Operativo</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Especialidades y horarios disponibles (simulados)</h2>
+      <table>
+        <thead>
+          <tr><th>Especialidad</th><th>Días</th><th>Bloques</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Medicina General</td><td>Lun – Vie</td><td>08:30, 10:00, 11:30</td></tr>
+          <tr><td>Pediatría</td><td>Lun – Jue</td><td>09:00, 14:30, 16:00</td></tr>
+          <tr><td>Kinesiología</td><td>Mar – Vie</td><td>10:30, 15:00, 17:00</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Solicitud de hora (formulario no funcional)</h2>
+      <form onsubmit="event.preventDefault(); document.getElementById('msg').textContent='Solicitud simulada registrada (sin envío a servidor).';">
+        <label>Nombre completo
+          <input type="text" required placeholder="Ej. Camila Rojas" />
+        </label>
+        <label>Especialidad
+          <select>
+            <option>Medicina General</option>
+            <option>Pediatría</option>
+            <option>Kinesiología</option>
+          </select>
+        </label>
+        <label>Horario preferido
+          <input type="text" placeholder="Ej. 10:00" />
+        </label>
+        <button type="submit">Solicitar hora (demo)</button>
+        <p id="msg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Verificación técnica</h2>
+      <p>Ruta de comprobación: <a href="/verificacion.html">/verificacion.html</a></p>
+    </section>
+  </main>
+</body>
+</html>
